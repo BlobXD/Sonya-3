@@ -3,104 +3,473 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Соне</title>
+  <title>Для Сонечки</title>
   <style>
     :root {
-      --bg: #0b0c10;
-      --card: #12141b;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #e5c17b;
-      --border: rgba(255, 255, 255, 0.09);
+      --bg: #0b090d;
+      --card: rgba(20, 15, 22, 0.9);
+      --card-soft: rgba(255, 165, 205, 0.06);
+      --text: #f6f2f6;
+      --muted: #b9a9b6;
+      --pink: #f39ac2;
+      --pink-glow: rgba(243, 154, 194, 0.22);
+      --accent: #e8c59b;
+      --border: rgba(243, 154, 194, 0.2);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at top, #171a24 0%, var(--bg) 68%);
+      background:
+        radial-gradient(circle at 20% 10%, var(--pink-glow), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(232, 197, 155, 0.12), transparent 50%),
+        linear-gradient(180deg, #120d14 0%, var(--bg) 70%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
     }
 
-    .wrap {
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .flake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: rgba(255, 232, 243, 0.85);
+      box-shadow: 0 0 8px rgba(243, 154, 194, 0.45);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translate3d(0, -10px, 0); opacity: 0; }
+      15% { opacity: 0.9; }
+      100% { transform: translate3d(var(--drift, 28px), 105vh, 0); opacity: 0.15; }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
     }
 
-    .card {
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 26px;
+      height: 6px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .dot.active {
+      width: 42px;
+      background: var(--pink);
+      box-shadow: 0 0 12px var(--pink-glow);
+    }
+
+    .page-label {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .page {
+      display: none;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 26px 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.65),
+        0 0 45px rgba(243, 154, 194, 0.1);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.35s ease;
     }
 
-    .tag {
+    .page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kicker {
       font-size: 12px;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: var(--pink);
       margin-bottom: 10px;
     }
 
     h1 {
-      font-size: 30px;
-      line-height: 1.15;
-      font-weight: 600;
+      font-size: 32px;
+      line-height: 1.12;
       margin-bottom: 12px;
+      font-weight: 650;
     }
 
-    .msg {
+    h2 {
+      font-size: 24px;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      font-weight: 650;
+    }
+
+    .lead {
       color: var(--muted);
       font-size: 15px;
       line-height: 1.6;
       margin-bottom: 20px;
     }
 
-    .gallery {
-      display: grid;
-      gap: 12px;
+    .hero-frame {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      box-shadow: 0 0 30px rgba(243, 154, 194, 0.14);
     }
 
-    .photo {
+    .hero-frame img {
       width: 100%;
-      border-radius: 16px;
-      border: 1px solid var(--border);
+      max-height: 300px;
       object-fit: cover;
-      max-height: 360px;
       display: block;
     }
 
-    .caption {
-      margin-top: 18px;
-      font-size: 13px;
-      color: var(--muted);
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 15px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f6a8cb, #e8c59b);
+      color: #160f18;
+      box-shadow: 0 10px 26px rgba(243, 154, 194, 0.24);
+      transition: transform 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+      margin-top: 10px;
+    }
+
+    .memory {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .memory img {
+      width: 100%;
+      max-height: 270px;
+      object-fit: cover;
+      border-radius: 13px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .memory-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--pink);
+      margin-bottom: 4px;
+    }
+
+    .memory-text {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .envelope-box {
+      border: 1px dashed rgba(243, 154, 194, 0.5);
+      border-radius: 20px;
+      padding: 24px 18px;
       text-align: center;
+      background: radial-gradient(circle at top, rgba(243, 154, 194, 0.15), rgba(255, 255, 255, 0.02));
+      margin-bottom: 16px;
+    }
+
+    .envelope-icon {
+      font-size: 44px;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 0 14px rgba(243, 154, 194, 0.45));
+    }
+
+    .letter {
+      display: none;
+      text-align: left;
+      margin-top: 14px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .letter.open {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .letter p {
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .traits {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 14px 0 18px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #fbe7f1;
+    }
+
+    .langs-title {
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin: 18px 0 10px;
+    }
+
+    .langs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .lang-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .lang-item span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .nav-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .nav-row .btn,
+    .nav-row .btn-ghost {
+      margin-top: 0;
     }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <section class="card">
-      <div class="tag">00:00</div>
-      <h1>Я люблю тебя</h1>
-      <p class="msg">
-        Просто хотел, чтобы у тебя осталась эта страница. Без лишних слов — с тобой правда проще и теплее.
+  <div class="snow-layer" id="snow"></div>
+
+  <main class="app">
+    <div class="topbar">
+      <div class="dots">
+        <button class="dot active" onclick="goPage(0)" aria-label="Страница 1"></button>
+        <button class="dot" onclick="goPage(1)" aria-label="Страница 2"></button>
+        <button class="dot" onclick="goPage(2)" aria-label="Страница 3"></button>
+      </div>
+      <div class="page-label" id="pageLabel">01 / 03</div>
+    </div>
+
+    <!-- СТРАНИЦА 1 -->
+    <section class="page active" id="page-0">
+      <div class="kicker">Новогодняя ночь</div>
+      <h1>Это для тебя</h1>
+      <p class="lead">
+        Любимой Сонечке. Маленькая тёплая страница с розовым светом, снегом и тем, что я правда чувствую.
+      </p>
+      <div class="hero-frame">
+        <img src="1989.jpg" alt="Сонечка" />
+      </div>
+      <button class="btn" onclick="goPage(1)">Листать дальше</button>
+    </section>
+
+    <!-- СТРАНИЦА 2 -->
+    <section class="page" id="page-1">
+      <div class="kicker">Наши моменты</div>
+      <h2>Пусть срок короткий, но свой</h2>
+      <p class="lead">
+        Вроде совсем немного времени прошло, а в памяти уже столько живых кадров, которые не хочется забывать.
       </p>
 
-      <div class="gallery">
-        <img class="photo" src="1973_2.jpg" alt="Мы" />
-        <img class="photo" src="1989.jpg" alt="Соня" />
-        <img class="photo" src="1992.jpg" alt="Рядом" />
+      <div class="memory">
+        <img src="1992.jpg" alt="Макияж" />
+        <div class="memory-title">Когда ты меня накрасила</div>
+        <div class="memory-text">
+          Отдельный зачёт за эксперименты над моим лицом — с тобой даже самая странная фигня превращается в кайф.
+        </div>
       </div>
 
-      <div class="caption">С Новым годом, Соня</div>
+      <div class="memory">
+        <img src="1973.jpg" alt="Подъезд" />
+        <div class="memory-title">Объятия в подъезде</div>
+        <div class="memory-text">
+          Холодно снаружи, шумно вокруг, а в твоих руках всё сразу становится на свои места.
+        </div>
+      </div>
+
+      <div class="memory">
+        <img src="1989.jpg" alt="Вечера" />
+        <div class="memory-title">Наши хорошие вечера</div>
+        <div class="memory-text">
+          Разговоры ни о чём, смех до слёз и то редкое чувство, когда рядом действительно свой человек.
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-ghost" onclick="goPage(0)">Назад</button>
+        <button class="btn" onclick="goPage(2)">К конверту</button>
+      </div>
+    </section>
+
+    <!-- СТРАНИЦА 3 -->
+    <section class="page" id="page-2">
+      <div class="kicker">Финал</div>
+      <h2>Конверт для тебя</h2>
+
+      <div class="envelope-box">
+        <div id="envelopeClosed">
+          <div class="envelope-icon">✉️</div>
+          <p class="lead" style="margin-bottom: 14px;">
+            Нажми, чтобы открыть письмо на новый год.
+          </p>
+          <button class="btn" onclick="openLetter()">Открыть конверт</button>
+        </div>
+
+        <div class="letter" id="letterContent">
+          <p><strong>Люблю тебя.</strong> Ты у меня самая родная, самая важная и самая лучшая.</p>
+
+          <p>
+            В новом году хочу, чтобы у нас было ещё больше встреч, долгих вечеров, общих планов,
+            меньше ссор и расстояний, больше тепла, смеха и спокойствия. Пусть всё задуманное
+            получается, а я всегда буду рядом.
+          </p>
+
+          <div class="traits">
+            Соня, ты: красивая, невероятно добрая, умная, ласковая, милая, нежная, тёплая,
+            искренняя, очаровательная, харизматичная, живая, смешная, трогательная, уютная,
+            внимательная, талантливая, сильная, прекрасная, любимая, единственная, волшебная,
+            настоящая, родная, светлая, неповторимая, самая-самая.
+          </div>
+
+          <p>
+            Спасибо просто за то, что ты есть в моей жизни. Я люблю тебя — сегодня, завтра
+            и в каждом следующем году.
+          </p>
+
+          <div class="langs-title">Я тебя люблю на 10 языках</div>
+          <div class="langs">
+            <div class="lang-item"><span>Словенский</span>Ljubim te</div>
+            <div class="lang-item"><span>Украинский</span>Я тебе кохаю</div>
+            <div class="lang-item"><span>Русский</span>Я тебя люблю</div>
+            <div class="lang-item"><span>Английский</span>I love you</div>
+            <div class="lang-item"><span>Польский</span>Kocham cię</div>
+            <div class="lang-item"><span>Французский</span>Je t'aime</div>
+            <div class="lang-item"><span>Итальянский</span>Ti amo</div>
+            <div class="lang-item"><span>Испанский</span>Te quiero</div>
+            <div class="lang-item"><span>Немецкий</span>Ich liebe dich</div>
+            <div class="lang-item"><span>Японский</span>愛してる (Aishiteru)</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-ghost" onclick="goPage(1)">Назад к моментам</button>
     </section>
   </main>
+
+  <script>
+    const pages = document.querySelectorAll('.page');
+    const dots = document.querySelectorAll('.dot');
+    const pageLabel = document.getElementById('pageLabel');
+    let current = 0;
+    let startX = 0;
+
+    function goPage(index) {
+      current = Math.max(0, Math.min(pages.length - 1, index));
+      pages.forEach((p, i) => p.classList.toggle('active', i === current));
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      pageLabel.textContent = `0${current + 1} / 03`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openLetter() {
+      document.getElementById('envelopeClosed').style.display = 'none';
+      document.getElementById('letterContent').classList.add('open');
+    }
+
+    document.addEventListener('touchstart', (e) => {
+      startX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - startX;
+      if (Math.abs(diff) > 65) {
+        if (diff < 0) goPage(current + 1);
+        else goPage(current - 1);
+      }
+    }, { passive: true });
+
+    const snow = document.getElementById('snow');
+    for (let i = 0; i < 36; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'flake';
+      const size = 2 + Math.random() * 4;
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.animationDuration = `${7 + Math.random() * 9}s`;
+      flake.style.animationDelay = `${-Math.random() * 12}s`;
+      flake.style.setProperty('--drift', `${(Math.random() - 0.5) * 90}px`);
+      snow.appendChild(flake);
+    }
+  </script>
 </body>
 </html>
